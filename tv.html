@@ -25,11 +25,12 @@
 </style>
 </head>
 <body>
+<canvas id="fx" style="position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none"></canvas>
 <iframe id="card" title="alert"></iframe>
 <iframe id="big" title="scoreboard pop-up"></iframe>
 <iframe id="ticker" title="live scores"></iframe>
 <div id="toast"></div>
-<script src="engine.js?v=20261115d"></script>
+<script src="engine.js?v=20261203a"></script>
 <script>
 (function () {
   var q = new URLSearchParams(location.search);
@@ -80,9 +81,9 @@
   }
   var card = document.getElementById('card'), big = document.getElementById('big'), ticker = document.getElementById('ticker');
   var pos = q.get('position') || S[2];
-  card.src = 'alert.html?v=20261115d&embed=1&theme=' + style;
-  big.src = 'alert.html?v=20261115d&embed=1&theme=' + style;
-  ticker.src = 'alert.html?v=20261115d&embed=1&board=1&theme=' + style;
+  card.src = 'alert.html?v=20261203a&embed=1&theme=' + style;
+  big.src = 'alert.html?v=20261203a&embed=1&theme=' + style;
+  ticker.src = 'alert.html?v=20261203a&embed=1&board=1&theme=' + style;
   place(card, S[0], S[1], pos);
 
   // ---------------------------------------------------------------- sounds
@@ -105,6 +106,34 @@
     var c = clips[m]; if (!c) return;
     (window.ftaSoundLog = window.ftaSoundLog || []).push([performance.now(), m]);   // used to add sound to recordings
     try { var s = c.cloneNode(); s.volume = VOLUME; var p = s.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+  }
+
+  // ---------------------------------------------------------------- confetti (your touchdowns)
+  // one short burst from the card's photo across the screen; switched off on a TV that can't keep up
+  var FX = flag('fx', true), fxCanvas = document.getElementById('fx');
+  setTimeout(function () {
+    var n = 0, t0 = performance.now();
+    (function f(t) { n++; if (t - t0 < 1500) requestAnimationFrame(f); else if (n / ((t - t0) / 1000) < 40) FX = false; })(t0);
+  }, 3000);
+  function burst(frame, cols) {
+    var r = frame.getBoundingClientRect(), W = innerWidth, H = innerHeight, ctx = fxCanvas.getContext('2d');
+    fxCanvas.width = W; fxCanvas.height = H;
+    var ox = r.left + r.width * 0.12, oy = r.top + r.height * 0.4, ps = [];
+    for (var i = 0; i < 70; i++) {
+      var ang = Math.random() * Math.PI * 2, v = W * (0.004 + Math.random() * 0.009);
+      ps.push({ x: ox, y: oy, vx: Math.cos(ang) * v * 1.4, vy: Math.sin(ang) * v - W * 0.004, s: W * (0.003 + Math.random() * 0.004),
+                c: cols[i % cols.length], r: Math.random() * 6, vr: Math.random() * 0.3 - 0.15 });
+    }
+    var t0 = performance.now();
+    (function step(now) {
+      var k = (now - t0) / 2600; ctx.clearRect(0, 0, W, H); if (k > 1) return;
+      ps.forEach(function (p) {
+        p.x += p.vx; p.y += p.vy; p.vy += W * 0.00028; p.vx *= 0.985; p.r += p.vr;
+        ctx.save(); ctx.globalAlpha = 1 - k; ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c;
+        ctx.fillRect(-p.s, -p.s / 2, p.s * 2, p.s); ctx.restore();
+      });
+      requestAnimationFrame(step);
+    })(t0);
   }
 
   // ---------------------------------------------------------------- the queue
@@ -163,6 +192,7 @@
     }
     post(f, { type: 'alert', alert: a });
     f.className = 'on';
+    if (FX && a.kind === 'td' && a.mineRow && f === card) setTimeout(function () { burst(f, [a.colour || '#FFC107', a.nflColour || '#29B6F6', '#FFC107', '#ffffff']); }, 900);
     var m = soundFor(a);
     if (m) playMoment(m);
     setTimeout(function () { f.className = ''; setTimeout(next, 500); }, a.duration * 1000 + 300);
