@@ -90,7 +90,9 @@
   var MOMENTS = ['td', 'opp', 'def', 'turnover', 'fg', 'big', 'lead', 'league', 'final'];
   var clips = {};
   // in lite mode the app plays the sounds itself, so the page doesn't load its own copies
-  if (SOUND && !BRIDGE) MOMENTS.forEach(function (m) { var c = new Audio('sounds/' + m + '.mp3'); c.preload = 'auto'; clips[m] = c; });
+  // announcer calls (sounds/a-<moment>.mp3); new names so TVs that keep old sounds fetch these fresh
+  function fileOf(m) { return m && m !== 'league' ? 'a-' + m : m; }
+  if (SOUND && !BRIDGE) MOMENTS.forEach(function (m) { var c = new Audio('sounds/' + fileOf(m) + '.mp3'); c.preload = 'auto'; clips[m] = c; });
   function moment(a) {
     if (a.kind === 'scores') return a.final ? 'final' : null;
     if (a.kind === 'matchups') return null;
@@ -127,7 +129,7 @@
         lastKind = a.kind;
       }
       if (a.kind === 'matchups') a.duration = 7;
-      BRIDGE.alert(JSON.stringify(a), Math.min(a.duration, 8), soundFor(a), VOLUME, SHOWCASE ? 0 : DELAY);
+      BRIDGE.alert(JSON.stringify(a), Math.min(a.duration, 8), fileOf(soundFor(a)), VOLUME, SHOWCASE ? 0 : DELAY);
       return;
     }
     if (SHOWCASE) {

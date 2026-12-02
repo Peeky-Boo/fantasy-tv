@@ -9,3 +9,6 @@ big.mp3       crowd cheering and yelling (u_mojdif8pzp)
 lead.mp3      ding (DRAGON-STUDIO)
 league.mp3    notification bell (DRAGON-STUDIO)
 final.mp3     referee whistle (CharlesHeffley009)
+
+Announcer calls (a-*.mp3): an original voice designed with ElevenLabs Voice Design ("Fantasy TV Announcer",
+not based on any real person), mixed over the Pixabay crowd sounds above.
