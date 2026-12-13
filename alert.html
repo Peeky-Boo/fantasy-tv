@@ -232,6 +232,70 @@
     0% { opacity: 1; transform: translate(0, 0) rotate(0); }
     100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--r)); }
   }
+
+  /* ================= MOTION (Dec 2026): burst play cards, field goal flight, lead tug of war ================= */
+  /* --d delays the card's own entrance beats (field goals play the kick first) */
+  .card.play { --d: 0s; }
+  .card.play.fg-anim { --d: 2.4s; }
+  body:not(.theme-strip) .card.play, body:not(.theme-strip) .tug-card { animation: dropIn 0.7s cubic-bezier(.3, 1.5, .5, 1) both; }
+  body.fx:not(.theme-strip) .card.play.hit { animation: dropIn 0.7s cubic-bezier(.3, 1.5, .5, 1) both, shake 0.42s calc(var(--d) + 0.9s) linear; }
+  .card.out, body:not(.theme-strip) .card.out { animation: slideOut 0.55s ease-in forwards !important; }
+  @keyframes dropIn { from { transform: translateY(-115%); opacity: 0; } 40% { opacity: 1; } to { transform: none; opacity: 1; } }
+  @keyframes shake { 0%, 100% { transform: none; } 20% { transform: translate(-0.9vw, 0.4vw) rotate(-0.8deg); }
+                     40% { transform: translate(0.9vw, -0.4vw) rotate(0.8deg); } 60% { transform: translate(-0.6vw, 0.3vw); } 80% { transform: translate(0.4vw, 0); } }
+  .card.play .badge { animation-delay: calc(var(--d) + 0.3s); position: relative; }
+  .card.play .shine { animation-delay: calc(var(--d) + 0.6s); }
+  .card.play .label { transform-origin: left center; animation: stamp 0.38s calc(var(--d) + 0.5s) cubic-bezier(.2, 1.4, .4, 1) both; }
+  .card.play.kind-td .label { animation: stamp 0.38s calc(var(--d) + 0.5s) cubic-bezier(.2, 1.4, .4, 1) both, gleam 1.6s calc(var(--d) + 1s) linear 2; }
+  @keyframes stamp { from { opacity: 0; transform: scale(2.4) rotate(-6deg); } to { opacity: 1; transform: none; } }
+  .card.play .who, .card.play .player { animation: rise 0.4s calc(var(--d) + 0.75s) ease-out both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(1.2vw); } }
+  .card.play.kind-td .badge:after { content: ""; position: absolute; top: -0.8vw; left: -0.8vw; right: -0.8vw; bottom: -0.8vw;
+    border-radius: 50%; border: 0.5vw solid var(--gold); opacity: 0; animation: ring 1s calc(var(--d) + 0.9s) ease-out 3; }
+  @keyframes ring { from { transform: scale(1); opacity: 0.9; } to { transform: scale(1.7); opacity: 0; } }
+  .meter i { transition: width 1.3s cubic-bezier(.3, 1.3, .5, 1); }
+
+  /* field goal: the kick plays across the card first, then the card itself appears underneath */
+  .fgfx { position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 4; background: #0a0e16; pointer-events: none;
+          animation: fgOut 0.35s 2.4s ease-in forwards; }
+  @keyframes fgOut { to { opacity: 0; visibility: hidden; } }
+  .fgfx svg.posts { position: absolute; right: 10vw; top: 12%; height: 76%; width: 21vw; }
+  .fgfx .posts path { stroke: #ffd54f; stroke-width: 7; fill: none; stroke-linecap: round; }
+  .fgfx.good .posts { animation: postFlash 0.2s 1.85s 3 alternate; }
+  @keyframes postFlash { to { filter: drop-shadow(0 0 2vw #ffc107) brightness(1.6); } }
+  .fgfx .kick { position: absolute; left: 8vw; bottom: 12%; width: 6vw; height: 6vw; animation: fgx 1.5s 0.4s linear both; }
+  .fgfx.miss .kick { animation-name: fgxMiss; }
+  .fgfx .arc { width: 100%; height: 100%; animation: fgy 1.5s 0.4s cubic-bezier(.3, 0, .7, 1) both; }
+  .fgfx .ball { display: block; width: 100%; height: 100%; animation: spin 0.3s 0.4s linear 5; }
+  @keyframes fgx { from { transform: translateX(0); } to { transform: translateX(71vw); } }
+  @keyframes fgxMiss { from { transform: translateX(0); } to { transform: translateX(92vw); } }
+  @keyframes fgy { 0% { transform: translateY(0) scale(1); } 55% { transform: translateY(-150%) scale(0.7); } 100% { transform: translateY(-135%) scale(0.45); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .fgfx .call { position: absolute; left: 6vw; top: 14%; font-style: italic; font-weight: 900; font-size: 7.4vw; line-height: 1;
+                color: var(--gold); text-shadow: 0 0 2.4vw rgba(255, 193, 7, 0.5); opacity: 0; transform-origin: left center;
+                animation: stamp 0.35s 1.85s cubic-bezier(.2, 1.4, .4, 1) both; }
+  .fgfx.miss .call { color: var(--bad); text-shadow: none; }
+
+  /* lead change: tug of war between the two teams, the crown hops to the leader */
+  .tug-card { padding: 2vw 3vw 2vw 3vw; justify-content: center; gap: 1.4vw; }
+  .tug-card .ban { align-self: center; background: var(--gold); color: #111; font-style: italic; font-weight: 900; font-size: 4vw; line-height: 1;
+                   padding: 0.9vw 3vw; border-radius: 0.8vw; transform: skewX(-12deg) scaleX(0); animation: ban 0.45s 1.5s cubic-bezier(.2, 1.5, .4, 1) forwards; }
+  .tug-card.kind-lost .ban { background: var(--bad); color: #fff; }
+  @keyframes ban { to { transform: skewX(-12deg) scaleX(1); } }
+  .tugwrap { position: relative; }
+  .tug { position: relative; height: 9vw; border-radius: 1.2vw; overflow: hidden; box-shadow: 0 0 2.4vw rgba(0, 0, 0, 0.5); }
+  .tug .me { position: absolute; left: 0; top: 0; bottom: 0; transition: width 1.5s 0.5s cubic-bezier(.5, -0.4, .3, 1.4); }
+  .tug .knot { position: absolute; top: 0; bottom: 0; width: 0.7vw; margin-left: -0.35vw; background: #fff; box-shadow: 0 0 1.6vw #fff;
+               transition: left 1.5s 0.5s cubic-bezier(.5, -0.4, .3, 1.4); }
+  .tug span { position: absolute; top: 50%; transform: translateY(-50%); font-weight: 900; color: #fff; white-space: nowrap;
+              text-shadow: 0 0.2vw 0.7vw rgba(0, 0, 0, 0.7); }
+  .tug .nm { font-size: 3vw; max-width: 31%; overflow: hidden; text-overflow: ellipsis; } .tug .nm.a { left: 2.4vw; } .tug .nm.b { right: 2.4vw; }
+  .tug .sc { font-size: 4vw; font-variant-numeric: tabular-nums; } .tug .sc.a { left: 36%; } .tug .sc.b { right: 36%; }
+  .crownx { position: absolute; top: -4.2vw; transition: left 1s 1.1s cubic-bezier(.4, 0, .4, 1); font-size: 4vw; line-height: 1; }
+  .crownx i { display: block; font-style: normal; animation: hop 1s 1.1s cubic-bezier(.4, 0, .4, 1); }
+  @keyframes hop { 50% { transform: translateY(-3vw) rotate(-12deg); } }
+  .tug-card .sub { text-align: center; font-size: 2.3vw; font-weight: 700; color: var(--muted); text-transform: uppercase;
+                   letter-spacing: 0.05em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: rise 0.4s 2s ease-out both; }
 </style>
 </head>
 <body>
@@ -336,6 +400,59 @@
     setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 1900);
   }
 
+  // ---------- motion helpers ----------
+  // the meter and the scorer's score start where they were before the play, then surge to the new values
+  function surge(a, delay) {
+    var sc = a.score; if (!sc || !sc.b || a.delta == null || !a.who) return;
+    var side = sc.a.name === a.who ? 'a' : sc.b.name === a.who ? 'b' : null; if (!side) return;
+    var oa = sc.a.pts - (side === 'a' ? a.delta : 0), ob = sc.b.pts - (side === 'b' ? a.delta : 0);
+    var m = root.querySelector('.meter i'), el = root.querySelector('.strip .side.' + side + ' .pts');
+    var share = function (x, y) { return (x / Math.max(0.1, x + y) * 100).toFixed(1) + '%'; };
+    if (m) { var to = m.style.width; m.style.transition = 'none'; m.style.width = share(oa, ob); void m.offsetWidth; m.style.transition = '';
+             setTimeout(function () { m.style.width = to; }, delay); }
+    if (el) { var from = side === 'a' ? oa : ob, target = side === 'a' ? sc.a.pts : sc.b.pts; el.textContent = pts(from);
+              setTimeout(function () { var t0 = performance.now();
+                (function step(t) { var k = Math.min(1, (t - t0) / 1000); el.textContent = pts(from + (target - from) * (1 - Math.pow(1 - k, 3)));
+                  if (k < 1) requestAnimationFrame(step); })(t0); }, delay); }
+  }
+
+  function fgHtml(kind) {
+    return '<div class="fgfx ' + kind + '"><svg class="posts" viewBox="0 0 110 130"><path d="M15 8 V60 H95 V8 M55 60 V126"/></svg>' +
+      '<div class="kick"><div class="arc"><svg class="ball" viewBox="0 0 40 26"><ellipse cx="20" cy="13" rx="19" ry="12" fill="#8B4A1F" stroke="#5a2e12" stroke-width="1.5"/>' +
+      '<path d="M13 13 H27 M16 10 V16 M20 10 V16 M24 10 V16" stroke="#fff" stroke-width="1.6"/></svg></div></div>' +
+      '<div class="call">' + (kind === 'good' ? 'IT\'S GOOD!' : 'NO GOOD!') + '</div></div>';
+  }
+
+  function tugHtml(a) {
+    var A = a.score.a, B = a.score.b, tot = Math.max(0.1, A.pts + B.pts), s = A.pts / tot * 100;
+    // start well on the other side of halfway, so the swing reads even when the scores are close
+    var from = s < 50 ? Math.max(100 - s, 62) : Math.min(100 - s, 38);
+    var leadA = A.pts >= B.pts;
+    return '<div class="card tug-card kind-' + a.kind + '" id="card"><i class="shine"></i>' +
+      '<div class="ban">' + (a.kind === 'lost' ? 'LEAD LOST' : 'NEW LEADER!') + '</div>' +
+      '<div class="tugwrap"><div class="tug" style="background:' + B.colour + '">' +
+        '<i class="me" style="width:' + from.toFixed(1) + '%;background:' + A.colour + '" data-to="' + s.toFixed(1) + '"></i>' +
+        '<i class="knot" style="left:' + from.toFixed(1) + '%"></i>' +
+        '<span class="nm a">' + esc(A.name) + '</span><span class="sc a">' + pts(A.pts) + '</span>' +
+        '<span class="sc b">' + pts(B.pts) + '</span><span class="nm b">' + esc(B.name) + '</span></div>' +
+        '<div class="crownx" style="left:' + (leadA ? 'calc(100% - 7vw)' : '2vw') + '" data-to="' + (leadA ? '2vw' : 'calc(100% - 7vw)') + '"><i>👑</i></div></div>' +
+      '<div class="sub">' + esc(a.label) + '</div></div>';
+  }
+  function tugGo() {
+    var me = root.querySelector('.tug .me'), knot = root.querySelector('.tug .knot'), cr = root.querySelector('.crownx');
+    void root.offsetWidth;
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      me.style.width = me.dataset.to + '%'; knot.style.left = me.dataset.to + '%'; cr.style.left = cr.dataset.to;
+    }); });
+  }
+
+  // a slow TV drops the extras (shake); measured once, a few seconds after the page loads
+  document.body.classList.add('fx');
+  setTimeout(function () {
+    var n = 0, t0 = performance.now();
+    (function f(t) { n++; if (t - t0 < 1500) requestAnimationFrame(f); else if (n / ((t - t0) / 1000) < 40) document.body.classList.remove('fx'); })(t0);
+  }, 3000);
+
   function render(a) {
     if (!a || !a.kind) { root.innerHTML = ''; return; }
     var css = document.documentElement.style;
@@ -355,13 +472,18 @@
 
     if (a.kind === 'scores' || a.kind === 'matchups') {
       root.innerHTML = boardHtml(a.label, a.lines || [], a.kind === 'scores', a.kind === 'matchups');
+    } else if ((a.kind === 'lead' || a.kind === 'lost') && a.score && a.score.b && !document.body.classList.contains('theme-strip')) {
+      root.innerHTML = tugHtml(a);
+      tugGo();
     } else if (a.kind === 'lead' || a.kind === 'lost') {
       root.innerHTML = '<div class="card lead-card kind-' + a.kind + (a.good === false ? ' bad' : '') + '" id="card"><i class="bar"></i><i class="shine"></i>' +
         '<div class="top">' + badge({emoji: a.emoji}) + '<div class="main"><div class="label">' + esc(a.label) + '</div></div></div>' +
         strip(a.score) + '</div>';
     } else {
       var pos = [a.pos, a.nfl].filter(Boolean).join(' ');
-      root.innerHTML = '<div class="card kind-' + a.kind + (a.good === false ? ' bad' : '') + ((a.label || '').length > 12 ? ' long' : '') + '" id="card"><i class="bar"></i><i class="shine"></i>' +
+      var fg = a.kind === 'fg' ? 'good' : (/FIELD GOAL/i.test(a.label || '') && a.good === false ? 'miss' : '');
+      var hit = { td: 1, big: 1, sack: 1 }[a.kind] ? ' hit' : '';
+      root.innerHTML = '<div class="card play kind-' + a.kind + hit + (fg ? ' fg-anim' : '') + (a.good === false ? ' bad' : '') + ((a.label || '').length > 12 ? ' long' : '') + '" id="card">' + (fg ? fgHtml(fg) : '') + '<i class="bar"></i><i class="shine"></i>' +
         '<div class="top">' + badge(a) +
         '<div class="main"><div class="label">' + esc(a.label) + '</div>' +
         (a.who ? '<div class="who">' + esc(a.who) + '</div>' : '') +
@@ -370,8 +492,10 @@
         '</div>' +
         (a.delta != null ? '<div class="delta"><span id="d">+0.0</span><small>PTS</small></div>' : '') +
         '</div>' + strip(a.score) + '</div>';
-      if (a.delta != null) countUp(document.getElementById('d'), a.delta);
-      if (a.kind === 'td') confetti(document.getElementById('card'), ['#FFC107', '#fff', a.colour || '#29B6F6', a.nflColour || '#1DB954']);
+      var wait = fg ? 2400 : 0;
+      if (a.delta != null) setTimeout(function () { countUp(document.getElementById('d'), a.delta); }, wait + 450);
+      if (a.kind === 'td' && a.mineRow) confetti(document.getElementById('card'), ['#FFC107', '#fff', a.colour || '#29B6F6', a.nflColour || '#1DB954']);
+      surge(a, wait + 1100);
     }
     var dur = (a.duration || 8) * 1000;
     if (!qs.get('stay')) setTimeout(function () {
